@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>恋爱隐性需求测试｜你一直在等的那样东西</title>
+<style>
+  :root{
+    --bg:#faf6f0; --card:#fffdf9; --ink:#2b2320; --muted:#8a7a72;
+    --accent:#6e1423; --line:#e7ddd2; --soft:#f3ece2;
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+    --sans:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100dvh}
+  .wrap{max-width:480px;margin:0 auto;padding:28px 22px 40px}
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* home */
+  .home{padding-top:12dvh;text-align:left}
+  .eyebrow{font-size:12px;letter-spacing:.35em;color:var(--accent);margin-bottom:22px}
+  .home h1{font-family:var(--serif);font-size:40px;line-height:1.25;font-weight:700}
+  .home .hook{margin-top:20px;font-size:16px;line-height:1.8;color:#5c4f48}
+  .home .meta{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+  .btn{display:block;width:100%;margin-top:26px;padding:16px;border:none;border-radius:14px;
+    background:var(--accent);color:#fffaf3;font-size:16px;letter-spacing:.15em;cursor:pointer;font-family:var(--sans)}
+  .btn:active{opacity:.85}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+  /* question */
+  .progress{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}
+  .progress i{display:block;height:100%;background:var(--accent);transition:width .3s ease}
+  .qcount{font-size:12px;letter-spacing:.25em;color:var(--muted);margin-bottom:26px}
+  .qtext{font-family:var(--serif);font-size:21px;line-height:1.65;font-weight:700;margin-bottom:30px}
+  .opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:17px 18px;margin-bottom:12px;font-size:15px;line-height:1.7;
+    color:var(--ink);cursor:pointer;font-family:var(--sans)}
+  .opt:active{border-color:var(--accent);background:var(--soft)}
+  .back{margin-top:10px;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px 0}
+
+  /* result card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:38px 30px 30px;box-shadow:0 12px 40px rgba(110,20,35,.07)}
+  .card .eyebrow{margin-bottom:16px}
+  .typename{font-family:var(--serif);font-size:38px;font-weight:700;line-height:1.2}
+  .verdict{margin-top:18px;font-family:var(--serif);font-size:18px;line-height:1.75;color:var(--accent)}
+  .keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .keys span{font-size:12.5px;color:#5c4f48;border:1px solid var(--line);
+    border-radius:999px;padding:5px 13px;background:var(--bg)}
+  .reading{margin-top:24px;padding-top:22px;border-top:1px solid var(--line);
+    font-size:14.5px;line-height:1.95;color:#463a34}
+  .cardfoot{margin-top:28px;display:flex;justify-content:space-between;align-items:center;
+    font-size:11.5px;letter-spacing:.3em;color:var(--muted)}
+  .cardfoot b{color:var(--accent);font-weight:600}
+  .hint{margin-top:16px;text-align:center;font-size:12.5px;color:var(--muted)}
+  img.saved{width:100%;border-radius:16px;border:1px solid var(--line);margin-top:16px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="screen home" id="s-home">
+    <div class="eyebrow">恋爱隐性需求测试</div>
+    <h1>你一直在等<br>的那样东西</h1>
+    <p class="hook">免费测试只告诉你「你缺爱」。<br>这个告诉你，你缺的是哪一种。</p>
+    <div class="meta"><span>12 道题</span><span>约 3 分钟</span><span>6 种结果</span></div>
+    <button class="btn" onclick="start()">开始测试</button>
+  </section>
+
+  <section class="screen" id="s-q">
+    <div class="progress"><i id="bar"></i></div>
+    <div class="qcount" id="qcount"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="opts"></div>
+    <button class="back" id="backBtn" onclick="back()">← 上一题</button>
+  </section>
+
+  <section class="screen" id="s-result">
+    <div class="card" id="card">
+      <div class="eyebrow">你的隐性需求</div>
+      <div class="typename" id="r-name"></div>
+      <p class="verdict" id="r-verdict"></p>
+      <div class="keys" id="r-keys"></div>
+      <p class="reading" id="r-reading"></p>
+      <div class="cardfoot"><span>恋爱隐性需求测试</span><b id="r-no"></b></div>
+    </div>
+    <p class="hint">截图这一张卡，或者保存成图片发出去</p>
+    <button class="btn" onclick="savePNG()">保存图片</button>
+    <img class="saved" id="savedImg" alt="结果卡图片">
+    <button class="btn ghost" onclick="restart()">再测一次</button>
+  </section>
+
+</div>
+<script>
+const Q=[
+["他说打完这局就回你，两小时了",["这局完了还有下局，我排最后","他上周说「马上」，我还记着","点开另一个对话框聊了两句","回「好」，手机扣桌上假装睡了"],[1,2,4,3]],
+["烧到38度，他说多喝热水",["想起列表里那个一直没删的人","回「没事」，自己打车去医院","昨天还黏我，今天一句热水","就想听一句「我马上到」"],[4,3,6,5]],
+["在公司被甩锅，回家跟他说",["「你就说，是不是她不讲理」","上次讲一半他睡着了，我记着","今天听我讲，明天又找不到人","讲两句就停，等他问「然后呢」"],[5,2,6,3]],
+["约好周六吃饭，他说兄弟约球",["所以球比我重要","「她早订好了，我不去」","上周天天黏，这周约球","上周才说周六留给我"],[1,5,6,2]],
+["他妈说你「有点较真」",["他一阵护我一阵躲，我累了","在他家，我永远排他妈后面","上月夸我细心，这月变较真","「刚才你怎么一句没替我说」"],[6,1,2,5]],
+["加班到十一点，他问要不要接",["紧急联系人改成了闺蜜","回「不用」，楼下站了十分钟","上月下雨说来接，我淋回去的","「你兄弟叫你，你是不是就去」"],[4,3,2,1]],
+["在一起半年，他朋友圈没你",["他给别人评论，比给我多","「不爱发」三月说的，后来发了猫","我的也没发，各留一手","有人开我玩笑，他先急"],[1,2,4,5]],
+["下午说在忙，十点才回「忙完了」",["先看他给别人点赞没","打了删删了打，一个字没发","免打扰打开了，爱回不回","怕的不是忙，是明天又冷了"],[1,3,4,6]],
+["他兄弟说「你女朋友管得挺宽」",["上次还护我，这次装没听见","笑着说「是啊」，心里凉半截","这些朋友，分手后一个用不上","等他说一句「她管我，我乐意」"],[6,3,4,5]],
+["生日他加班，十点发「礼物补给你」",["他生日，我提前半月订蛋糕","回「没事」，蛋糕自己吃完了","翻他几点下班，九点在拍月亮","热三天冷一周，又轮到冷了"],[2,3,1,6]],
+["他说前任谈了五年，差点结婚",["他替她说话，我就凉了","回房把存款在心里过了一遍","五年，那我排第几","上周还说没这么喜欢谁"],[5,4,1,2]],
+["吵架他说「你先冷静」，一晚没找你",["打好的话删了，第二天回「没事」","租房链接又点开看了一遍","「你先认一句，我不该那样说」","算他这次冷几天，上次两天"],[3,4,5,6]]
+];
+const TYPES={
+1:{name:"优先级控",verdict:"你不是要当第一位，你只是受不了自己排在「再等等」那一栏。",
+   keys:["排名敏感","截图留证","不说但记"],
+   reading:"你从不问「我和游戏谁重要」，只在心里悄悄排名。你要的是被放进「先处理」那栏，一句「等我十分钟」就够。他误以为你爱计较——你计较的从来不是那件事，是有没有位置。"},
+2:{name:"细节记账员",verdict:"你的备忘录里全是他随口说过的话，可这份备忘录只有你一个人在看。",
+   keys:["存档型爱人","记得别人","不提但清账"],
+   reading:"他说想吃那家店，你能记三个月；他忘了你说过什么，你也不吵。你要的不是道歉，是他也主动提起一次。他误以为你爱翻旧账，其实每一笔你都留着没舍得扔。"},
+3:{name:"硬撑选手",verdict:"你把「我可以」说了太多次，久到没人再问你要不要帮忙。",
+   keys:["全自动独立","报喜不报忧","等一句追问"],
+   reading:"疼也说没事，累也说还好，事情全办完了才发一句「已经好了」。你要的是有人不问就伸手，把你手里的东西接过去。他误以为你真的行，于是渐渐什么都不问了。"},
+4:{name:"退路收藏家",verdict:"租房软件你没卸载，不是想搬，是想万一有个地方去。",
+   keys:["不删只移","先想最坏","留一手"],
+   reading:"旧聊天你留着，租房链接你也存着，什么都备份一份。你要的不是分开的底气，是「他走了我也不会塌」的那句话。他误以为你不够投入，其实你只是不敢赌。"},
+5:{name:"无条件同盟",verdict:"你要的不是裁判，是一个不问对错就先站过来的队友。",
+   keys:["先站队","后讲道理","一句「他们不对」"],
+   reading:"在外面受的气，回家只想听一句「他们不对」。你要的不是分析，是他先跟你站一边，道理明天再讲。他误以为你不讲理，其实你只是想确认自己不是一个人上桌。"},
+6:{name:"恒温派",verdict:"你不怕平淡，你怕的是热的时候像真的，冷的时候也像真的。",
+   keys:["稳定输出","怕突然安静","记账温度"],
+   reading:"一周见一次你能接受，受不了这周天天黏、下周找不到人。你要的是可预期的节奏，一句「这周忙，周末补你」就够。他误以为你冷淡，其实你只是在等他稳定。"}
+};
+let cur=0,picks=[],resultType=null;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function start(){cur=0;picks=[];renderQ();show('s-q')}
+function restart(){$('savedImg').style.display='none';show('s-home')}
+function renderQ(){
+  $('bar').style.width=(cur/Q.length*100)+'%';
+  $('qcount').textContent='第 '+(cur+1)+' / '+Q.length+' 题';
+  $('qtext').textContent=Q[cur][0];
+  $('backBtn').style.visibility=cur===0?'hidden':'visible';
+  const box=$('opts');box.innerHTML='';
+  Q[cur][1].forEach((t,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=t;
+    b.onclick=()=>{picks[cur]=i;if(cur<Q.length-1){cur++;renderQ()}else finish()};
+    box.appendChild(b);
+  });
+}
+function back(){if(cur>0){cur--;renderQ()}}
+function finish(){
+  const score={},last={};
+  picks.forEach((p,i)=>{const t=Q[i][2][p];score[t]=(score[t]||0)+1;last[t]=i});
+  const top=Math.max(...Object.values(score));
+  resultType=Object.keys(score).filter(t=>score[t]===top)
+    .sort((a,b)=>last[b]-last[a])[0];
+  renderResult(+resultType);
+}
+function renderResult(t){
+  resultType=t;const r=TYPES[t];
+  $('r-name').textContent=r.name;
+  $('r-verdict').textContent=r.verdict;
+  $('r-keys').innerHTML=r.keys.map(k=>'<span>'+k+'</span>').join('');
+  $('r-reading').textContent=r.reading;
+  $('r-no').textContent='NO.0'+t+' / 06';
+  show('s-result');
+}
+/* save card as light PNG, canvas-drawn 1080x1440 */
+function wrapText(ctx,text,x,y,maxW,lh){
+  let line='';
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=ch}
+    else line+=ch;
+  }
+  if(line){ctx.fillText(line,x,y);y+=lh}
+  return y;
+}
+function savePNG(){
+  const r=TYPES[resultType],W=1080,H=1440,c=document.createElement('canvas');
+  c.width=W;c.height=H;const x=c.getContext('2d');
+  const serif='"Songti SC","Noto Serif CJK SC",serif',sans='"PingFang SC","Noto Sans CJK SC",sans-serif';
+  x.fillStyle='#faf6f0';x.fillRect(0,0,W,H);
+  x.fillStyle='#fffdf9';x.strokeStyle='#e7ddd2';x.lineWidth=2;
+  const m=64;x.beginPath();x.roundRect(m,m,W-2*m,H-2*m,36);x.fill();x.stroke();
+  const L=m+72,R=W-m-72;let y=m+120;
+  x.fillStyle='#6e1423';x.font='30px '+sans;
+  x.fillText('你 的 隐 性 需 求',L,y);y+=110;
+  x.fillStyle='#2b2320';x.font='bold 96px '+serif;
+  x.fillText(r.name,L,y);y+=64;
+  x.fillStyle='#6e1423';x.font='44px '+serif;
+  y=wrapText(x,r.verdict,L,y,R-L,72);y+=36;
+  x.font='30px '+sans;
+  let kx=L;
+  r.keys.forEach(k=>{
+    const w=x.measureText(k).width+52;
+    x.strokeStyle='#e7ddd2';x.fillStyle='#faf6f0';
+    x.beginPath();x.roundRect(kx,y-42,w,58,29);x.fill();x.stroke();
+    x.fillStyle='#5c4f48';x.fillText(k,kx+26,y);kx+=w+18;
+  });
+  y+=66;
+  x.strokeStyle='#e7ddd2';x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();y+=76;
+  x.fillStyle='#463a34';x.font='36px '+sans;
+  y=wrapText(x,r.reading,L,y,R-L,66);
+  y=H-m-84;
+  x.fillStyle='#8a7a72';x.font='28px '+sans;
+  x.fillText('恋 爱 隐 性 需 求 测 试',L,y);
+  x.fillStyle='#6e1423';const no='NO.0'+resultType+' / 06';
+  x.fillText(no,R-x.measureText(no).width,y);
+  const url=c.toDataURL('image/png');
+  const img=$('savedImg');img.src=url;img.style.display='block';
+  const a=document.createElement('a');a.href=url;a.download='恋爱隐性需求测试-'+r.name+'.png';a.click();
+}
+/* demo hooks for screenshots: #q3 / #r2 */
+(function(){
+  const h=location.hash;
+  if(/^#q\d+$/.test(h)){cur=Math.min(11,+h.slice(2)-1);renderQ();show('s-q')}
+  else if(/^#r[1-6]$/.test(h)){renderResult(+h.slice(2))}
+  else show('s-home');
+})();
+</script>
+</body>
+</html>
